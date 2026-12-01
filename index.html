@@ -1,0 +1,1605 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Вставляння зображень, аудіо та відео об’єктів у HTML</title>
+    <!-- Підключаємо Tailwind CSS для адаптивної сітки та відступів -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        ukrBlue: '#005BBB',
+                        ukrYellow: '#FFD500',
+                        ukrDarkBlue: '#003570',
+                        ukrLightBlue: '#EBF3FC',
+                        ukrSoftYellow: '#FFFBEB'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Fira+Code:wght@500;700&display=swap');
+
+        /* Суворий контроль ширини та заборона горизонтального переповнення */
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            max-width: 100%;
+            overflow-x: hidden;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: #F4F7FB;
+            color: #1A202C;
+            font-size: 16px;
+            line-height: 1.6;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+
+        header, nav, main, section, footer, div, pre, code {
+            max-width: 100%;
+        }
+
+        code, pre, .mono-code {
+            font-family: 'Fira Code', monospace;
+        }
+
+        /* Оформлення назв тегів і атрибутів у тексті пояснень */
+        .inline-tag {
+            background-color: #EBF3FC;
+            color: #003570;
+            border: 1px solid #93C5FD;
+            padding: 0.1rem 0.45rem;
+            border-radius: 0.45rem;
+            font-weight: 700;
+            font-size: 0.9em;
+            white-space: nowrap;
+        }
+
+        /* Перемикання вкладок */
+        .tab-panel {
+            display: none;
+            width: 100%;
+        }
+        .tab-panel.active {
+            display: block;
+            animation: panelFadeIn 0.22s ease-out;
+        }
+        @keyframes panelFadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Режим збільшеного шрифту «🔠 Шрифт А+» */
+        body.large-font {
+            font-size: 19px;
+        }
+        body.large-font h1 {
+            font-size: 1.75rem !important;
+        }
+        body.large-font h2 {
+            font-size: 2rem !important;
+        }
+        body.large-font h3 {
+            font-size: 1.45rem !important;
+        }
+        body.large-font p,
+        body.large-font li,
+        body.large-font label,
+        body.large-font button,
+        body.large-font input,
+        body.large-font select,
+        body.large-font code,
+        body.large-font pre,
+        body.large-font span {
+            font-size: 1.12rem !important;
+        }
+
+        /* Режим високої контрастності «👁️ Високий контраст» */
+        body.high-contrast {
+            background-color: #000000 !important;
+            color: #FFD500 !important;
+        }
+        body.high-contrast header,
+        body.high-contrast footer {
+            background-color: #000000 !important;
+            border-color: #FFD500 !important;
+        }
+        body.high-contrast .card-surface,
+        body.high-contrast .bg-white,
+        body.high-contrast .bg-ukrLightBlue,
+        body.high-contrast .bg-ukrSoftYellow,
+        body.high-contrast .bg-gray-50,
+        body.high-contrast .bg-gray-100,
+        body.high-contrast .bg-blue-50,
+        body.high-contrast .bg-amber-50,
+        body.high-contrast .bg-green-50,
+        body.high-contrast .bg-red-50,
+        body.high-contrast .bg-slate-900 {
+            background-color: #111111 !important;
+            color: #FFD500 !important;
+            border-color: #FFD500 !important;
+        }
+        body.high-contrast p,
+        body.high-contrast h1,
+        body.high-contrast h2,
+        body.high-contrast h3,
+        body.high-contrast h4,
+        body.high-contrast li,
+        body.high-contrast label,
+        body.high-contrast strong,
+        body.high-contrast span,
+        body.high-contrast div,
+        body.high-contrast pre,
+        body.high-contrast code {
+            color: #FFD500 !important;
+        }
+        body.high-contrast .inline-tag {
+            background-color: #000000 !important;
+            color: #FFFFFF !important;
+            border: 1px solid #FFD500 !important;
+        }
+        body.high-contrast input,
+        body.high-contrast select {
+            background-color: #000000 !important;
+            color: #FFFFFF !important;
+            border: 2px solid #FFD500 !important;
+        }
+        body.high-contrast nav button.tab-btn {
+            background-color: #000000 !important;
+            color: #FFD500 !important;
+            border: 2px solid #FFD500 !important;
+        }
+        body.high-contrast nav button.tab-btn.active-tab {
+            background-color: #FFD500 !important;
+            color: #000000 !important;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between">
+
+    <!-- Шапка додатка та панель доступності -->
+    <header class="bg-ukrBlue text-white shadow-md border-b-4 border-ukrYellow w-full sticky top-0 z-50">
+        <div class="w-full max-w-6xl mx-auto px-3 sm:px-6 py-4">
+            <div class="flex flex-wrap justify-between items-center gap-3">
+                <div class="flex flex-wrap items-center gap-3 min-w-0">
+                    <div class="bg-ukrYellow text-ukrDarkBlue font-extrabold text-lg sm:text-xl px-3.5 py-2 rounded-xl shadow shrink-0 mono-code">
+                        &lt;media&gt;
+                    </div>
+                    <div class="min-w-0">
+                        <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight break-words">
+                            Вставляння зображень, аудіо та відео об’єктів у HTML
+                        </h1>
+                        <p class="text-xs sm:text-sm text-ukrYellow font-semibold">
+                            Інтерактивний навчальний веб-додаток із мультимедіа у веб-розробці
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Кнопки доступності -->
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                    <button type="button" id="btn-font-toggle" class="px-3.5 py-2 rounded-xl bg-ukrDarkBlue text-ukrYellow border-2 border-ukrYellow font-bold text-xs sm:text-sm hover:bg-ukrYellow hover:text-ukrDarkBlue transition-all shadow cursor-pointer">
+                        🔠 Шрифт А+
+                    </button>
+                    <button type="button" id="btn-contrast-toggle" class="px-3.5 py-2 rounded-xl bg-ukrDarkBlue text-ukrYellow border-2 border-ukrYellow font-bold text-xs sm:text-sm hover:bg-ukrYellow hover:text-ukrDarkBlue transition-all shadow cursor-pointer">
+                        👁️ Високий контраст
+                    </button>
+                </div>
+            </div>
+
+            <!-- 4 вкладки навігації -->
+            <nav id="main-nav" class="flex flex-wrap items-center gap-2 mt-4 pt-3 border-t border-blue-300/40 w-full">
+                <button type="button" data-tab="theory" class="tab-btn active-tab px-4 py-2 rounded-xl font-bold text-xs sm:text-sm bg-ukrYellow text-ukrDarkBlue shadow transition-all cursor-pointer">
+                    1. Теорія та теги
+                </button>
+                <button type="button" data-tab="builder" class="tab-btn px-4 py-2 rounded-xl font-bold text-xs sm:text-sm bg-ukrDarkBlue text-white hover:bg-ukrYellow hover:text-ukrDarkBlue transition-all cursor-pointer">
+                    2. Конструктор тегів
+                </button>
+                <button type="button" data-tab="debugger" class="tab-btn px-4 py-2 rounded-xl font-bold text-xs sm:text-sm bg-ukrDarkBlue text-white hover:bg-ukrYellow hover:text-ukrDarkBlue transition-all cursor-pointer">
+                    3. Тренажер помилок
+                </button>
+                <button type="button" data-tab="quiz" class="tab-btn px-4 py-2 rounded-xl font-bold text-xs sm:text-sm bg-ukrDarkBlue text-white hover:bg-ukrYellow hover:text-ukrDarkBlue transition-all cursor-pointer">
+                    4. Тест
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Основний вміст -->
+    <main class="w-full max-w-6xl mx-auto px-3 sm:px-6 py-6 flex-grow">
+
+        <!-- ========================================================= -->
+        <!-- ВКЛАДКА 1: 1. ТЕОРІЯ ТА ТЕГИ                              -->
+        <!-- ========================================================= -->
+        <section id="panel-theory" class="tab-panel active space-y-6">
+            <div class="card-surface bg-white rounded-2xl p-5 sm:p-8 shadow-sm border-t-8 border-ukrBlue space-y-8">
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-ukrDarkBlue mb-2">
+                        Мультимедійні об’єкти на веб-сторінці
+                    </h2>
+                    <p class="text-gray-700 text-base sm:text-lg">
+                        HTML5 дає змогу вбудовувати зображення, звукові доріжки та відеоролики без сторонніх плагінів. Розглянемо ключові теги, атрибути та формати файлів.
+                    </p>
+                </div>
+
+                <!-- Картка 1: Зображення <img> -->
+                <div class="bg-ukrLightBlue border-2 border-ukrBlue rounded-2xl p-5 sm:p-6 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h3 class="text-xl sm:text-2xl font-extrabold text-ukrDarkBlue flex items-center gap-2">
+                            <span>🖼️</span> 1. Вставляння зображень: одинарний тег <code class="inline-tag">&lt;img&gt;</code>
+                        </h3>
+                        <span class="bg-ukrBlue text-white text-xs font-extrabold px-3 py-1 rounded-full">Одинарний тег</span>
+                    </div>
+
+                    <p class="text-gray-800 text-sm sm:text-base">
+                        Тег <code class="inline-tag">&lt;img&gt;</code> не має закривального тегу <code class="inline-tag">&lt;/img&gt;</code>. Усі параметри задаються через атрибути:
+                    </p>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <ul class="bg-white p-4 rounded-xl border border-blue-200 space-y-2 text-sm sm:text-base text-gray-800">
+                            <li><code class="inline-tag">src="шлях"</code> — <strong>обов’язковий</strong> атрибут із адресою або шляхом до графічного файлу.</li>
+                            <li><code class="inline-tag">alt="опис"</code> — <strong>обов’язковий</strong> альтернативний текст: показується при збої завантаження та читається екранними читалками.</li>
+                            <li><code class="inline-tag">width</code> та <code class="inline-tag">height</code> — ширина і висота у пікселях (щоб зберегти пропорції, зазвичай вказують одне значення).</li>
+                        </ul>
+
+                        <div class="bg-white p-4 rounded-xl border border-blue-200 space-y-2 text-sm sm:text-base text-gray-800">
+                            <p class="font-extrabold text-ukrDarkBlue">Основні формати зображень у вебі:</p>
+                            <ul class="space-y-1.5">
+                                <li><strong>JPG</strong> — підходить для фотографій із плавними переходами кольорів.</li>
+                                <li><strong>PNG</strong> — підтримує прозорість, зручний для іконок, схем і скріншотів.</li>
+                                <li><strong>WebP</strong> — сучасний формат із меншим розміром файлу за високої якості.</li>
+                                <li><strong>SVG</strong> — векторний формат, який зберігає чіткість за будь-якого масштабування.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="bg-ukrSoftYellow border border-ukrYellow rounded-xl p-4 space-y-2">
+                        <p class="text-sm font-extrabold text-ukrDarkBlue">
+                            Підпис до ілюстрації за допомогою <code class="inline-tag">&lt;figure&gt;</code> та <code class="inline-tag">&lt;figcaption&gt;</code>:
+                        </p>
+                        <pre class="bg-slate-900 text-amber-300 p-4 rounded-xl text-xs sm:text-sm overflow-x-auto leading-relaxed"><code>&lt;figure&gt;
+  &lt;img src="images/campus.webp" alt="Будівля університету вранці" width="480"&gt;
+  &lt;figcaption&gt;Головний корпус під час сонячного ранку&lt;/figcaption&gt;
+&lt;/figure&gt;</code></pre>
+                    </div>
+                </div>
+
+                <!-- Картка 2: Аудіо <audio> -->
+                <div class="bg-ukrSoftYellow border-2 border-ukrYellow rounded-2xl p-5 sm:p-6 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h3 class="text-xl sm:text-2xl font-extrabold text-ukrDarkBlue flex items-center gap-2">
+                            <span>🎵</span> 2. Вставляння звуку: парний тег <code class="inline-tag">&lt;audio&gt;</code>
+                        </h3>
+                        <span class="bg-ukrDarkBlue text-ukrYellow text-xs font-extrabold px-3 py-1 rounded-full">Парний тег + &lt;source&gt;</span>
+                    </div>
+
+                    <p class="text-gray-800 text-sm sm:text-base">
+                        Парний тег <code class="inline-tag">&lt;audio&gt;...&lt;/audio&gt;</code> додає звуковий програвач. Без атрибута <code class="inline-tag">controls</code> стандартні елементи керування на сторінці не відображаються.
+                    </p>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <ul class="bg-white p-4 rounded-xl border border-amber-300 space-y-2 text-sm sm:text-base text-gray-800">
+                            <li><code class="inline-tag">controls</code> — показує панель керування (відтворення, пауза, гучність, шкала часу).</li>
+                            <li><code class="inline-tag">loop</code> — циклічно повторює аудіозапис після завершення.</li>
+                            <li><code class="inline-tag">muted</code> — вимикає звук на старті відтворення.</li>
+                            <li><code class="inline-tag">autoplay</code> — спроба автоматичного запуску (у більшості браузерів працює разом із <code class="inline-tag">muted</code>).</li>
+                        </ul>
+
+                        <div class="bg-white p-4 rounded-xl border border-amber-300 space-y-2">
+                            <p class="text-sm font-extrabold text-ukrDarkBlue">
+                                Використання вкладених тегів <code class="inline-tag">&lt;source&gt;</code> та резервного тексту:
+                            </p>
+                            <pre class="bg-slate-900 text-amber-300 p-3.5 rounded-xl text-xs sm:text-sm overflow-x-auto leading-relaxed"><code>&lt;audio controls loop&gt;
+  &lt;source src="sounds/podcast.ogg" type="audio/ogg"&gt;
+  &lt;source src="sounds/podcast.mp3" type="audio/mpeg"&gt;
+  Ваш браузер не підтримує відтворення аудіо.
+&lt;/audio&gt;</code></pre>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Картка 3: Відео <video> та <iframe> -->
+                <div class="bg-ukrLightBlue border-2 border-ukrBlue rounded-2xl p-5 sm:p-6 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h3 class="text-xl sm:text-2xl font-extrabold text-ukrDarkBlue flex items-center gap-2">
+                            <span>🎬</span> 3. Вставляння відео: тег <code class="inline-tag">&lt;video&gt;</code> та <code class="inline-tag">&lt;iframe&gt;</code>
+                        </h3>
+                        <span class="bg-ukrBlue text-white text-xs font-extrabold px-3 py-1 rounded-full">Парний тег + poster</span>
+                    </div>
+
+                    <p class="text-gray-800 text-sm sm:text-base">
+                        Парний тег <code class="inline-tag">&lt;video&gt;...&lt;/video&gt;</code> вбудовує відеофайли (наприклад, <strong>MP4</strong> чи <strong>WebM</strong>) безпосередньо на веб-сторінку.
+                    </p>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <ul class="bg-white p-4 rounded-xl border border-blue-200 space-y-2 text-sm sm:text-base text-gray-800">
+                            <li><code class="inline-tag">poster="картинка.jpg"</code> — обкладинка відео до натискання кнопки запуску.</li>
+                            <li><code class="inline-tag">controls</code> — виводить кнопки керування відеоплеєром.</li>
+                            <li><code class="inline-tag">width</code> та <code class="inline-tag">height</code> — задають розміри відеоплеєра у пікселях.</li>
+                            <li>Всередині можна вказувати один або кілька вкладених тегів <code class="inline-tag">&lt;source src="..." type="..."&gt;</code>.</li>
+                        </ul>
+
+                        <div class="bg-white p-4 rounded-xl border border-blue-200 space-y-2">
+                            <p class="text-sm font-extrabold text-ukrDarkBlue">Приклад розмітки з <code class="inline-tag">&lt;video&gt;</code>:</p>
+                            <pre class="bg-slate-900 text-amber-300 p-3.5 rounded-xl text-xs sm:text-sm overflow-x-auto leading-relaxed"><code>&lt;video width="640" height="360" controls poster="poster.jpg"&gt;
+  &lt;source src="video/demo.mp4" type="video/mp4"&gt;
+  Ваш браузер не підтримує тег video.
+&lt;/video&gt;</code></pre>
+                        </div>
+                    </div>
+
+                    <div class="bg-white border-2 border-ukrBlue rounded-xl p-4 space-y-2">
+                        <p class="text-sm sm:text-base font-extrabold text-ukrDarkBlue">
+                            🌐 Вбудовування відео з YouTube через <code class="inline-tag">&lt;iframe&gt;</code>:
+                        </p>
+                        <p class="text-xs sm:text-sm text-gray-700">
+                            Для вбудовування готового відеоплеєра із зовнішнього сервісу (наприклад, YouTube) використовують парний тег <code class="inline-tag">&lt;iframe&gt;</code> із посиланням на вбудовування (<code class="inline-tag">/embed/...</code>) в атрибуті <code class="inline-tag">src</code>:
+                        </p>
+                        <pre class="bg-slate-900 text-amber-300 p-3 rounded-xl text-xs overflow-x-auto"><code>&lt;iframe width="560" height="315" src="https://www.youtube.com/embed/dQw4w9WgXcQ" title="Вбудоване відео з YouTube" allowfullscreen&gt;&lt;/iframe&gt;</code></pre>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- ВКЛАДКА 2: 2. КОНСТРУКТОР ТЕГІВ                             -->
+        <!-- ========================================================= -->
+        <section id="panel-builder" class="tab-panel space-y-6">
+            <div class="card-surface bg-white rounded-2xl p-5 sm:p-8 shadow-sm border-t-8 border-ukrYellow space-y-6">
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-ukrDarkBlue">
+                        🛠️ Конструктор тегів
+                    </h2>
+                    <p class="text-gray-700 text-sm sm:text-base mt-1">
+                        Обери тип медіа, підстав готовий пресет шляху або введи власний, налаштуй атрибути та переглянь згенерований HTML-код і живий попередній перегляд.
+                    </p>
+                </div>
+
+                <!-- Вибір типу медіа -->
+                <div class="flex flex-wrap gap-2.5" id="media-type-selector">
+                    <button type="button" data-media="img" class="media-type-btn px-4 py-2.5 rounded-xl font-extrabold text-xs sm:text-sm bg-ukrBlue text-white border-2 border-ukrDarkBlue shadow cursor-pointer">
+                        🖼️ Зображення &lt;img&gt;
+                    </button>
+                    <button type="button" data-media="audio" class="media-type-btn px-4 py-2.5 rounded-xl font-extrabold text-xs sm:text-sm bg-white text-ukrDarkBlue border-2 border-ukrBlue hover:bg-ukrYellow cursor-pointer">
+                        🎵 Аудіо &lt;audio&gt;
+                    </button>
+                    <button type="button" data-media="video" class="media-type-btn px-4 py-2.5 rounded-xl font-extrabold text-xs sm:text-sm bg-white text-ukrDarkBlue border-2 border-ukrBlue hover:bg-ukrYellow cursor-pointer">
+                        🎬 Відео &lt;video&gt;
+                    </button>
+                    <button type="button" data-media="youtube" class="media-type-btn px-4 py-2.5 rounded-xl font-extrabold text-xs sm:text-sm bg-white text-ukrDarkBlue border-2 border-ukrBlue hover:bg-ukrYellow cursor-pointer">
+                        📺 YouTube &lt;iframe&gt;
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    <!-- Панель налаштувань -->
+                    <div class="lg:col-span-5 bg-ukrLightBlue border-2 border-ukrBlue rounded-2xl p-5 space-y-4">
+                        <h3 class="text-lg font-extrabold text-ukrDarkBlue">Налаштування атрибутів:</h3>
+
+                        <!-- Поле src + пресети шляхів -->
+                        <div class="space-y-1.5">
+                            <label for="builder-src" id="builder-src-label" class="block text-sm font-extrabold text-ukrDarkBlue">
+                                Шлях до файлу (<code class="inline-tag">src</code>):
+                            </label>
+                            <input type="text" id="builder-src" class="mono-code w-full px-3.5 py-2 rounded-xl border-2 border-ukrBlue bg-white font-bold text-sm text-ukrDarkBlue" value="images/panorama.svg">
+                            <div id="builder-src-presets" class="flex flex-wrap gap-1.5 pt-1"></div>
+                        </div>
+
+                        <!-- Поле alt (для img) -->
+                        <div id="field-alt-wrap" class="space-y-1.5">
+                            <label for="builder-alt" class="block text-sm font-extrabold text-ukrDarkBlue">
+                                Альтернативний опис (<code class="inline-tag">alt</code>):
+                            </label>
+                            <input type="text" id="builder-alt" class="w-full px-3.5 py-2 rounded-xl border-2 border-ukrBlue bg-white font-semibold text-sm text-gray-800" value="Панорама з блакитним небом і жовтим полем">
+                        </div>
+
+                        <!-- Поле poster (для video) -->
+                        <div id="field-poster-wrap" class="hidden space-y-1.5">
+                            <label for="builder-poster" class="block text-sm font-extrabold text-ukrDarkBlue">
+                                Обкладинка до старту (<code class="inline-tag">poster</code>):
+                            </label>
+                            <input type="text" id="builder-poster" class="mono-code w-full px-3.5 py-2 rounded-xl border-2 border-ukrBlue bg-white font-bold text-sm text-ukrDarkBlue" value="images/poster.jpg" placeholder="Наприклад, images/poster.jpg">
+                        </div>
+
+                        <!-- Поле title (для youtube iframe) -->
+                        <div id="field-title-wrap" class="hidden space-y-1.5">
+                            <label for="builder-title" class="block text-sm font-extrabold text-ukrDarkBlue">
+                                Заголовок фрейму (<code class="inline-tag">title</code>):
+                            </label>
+                            <input type="text" id="builder-title" class="w-full px-3.5 py-2 rounded-xl border-2 border-ukrBlue bg-white font-semibold text-sm text-gray-800" value="Навчальне відео з YouTube">
+                        </div>
+
+                        <!-- Ширина та висота (для img, video, youtube) -->
+                        <div id="field-dimensions-wrap" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div class="space-y-1">
+                                <label for="builder-width" class="block text-xs sm:text-sm font-extrabold text-ukrDarkBlue">
+                                    Ширина (<code class="inline-tag">width</code>): <span id="builder-width-val" class="text-ukrBlue">360</span>
+                                </label>
+                                <input type="range" id="builder-width" min="200" max="560" step="20" value="360" class="w-full accent-ukrBlue cursor-pointer">
+                            </div>
+                            <div class="space-y-1">
+                                <label for="builder-height" class="block text-xs sm:text-sm font-extrabold text-ukrDarkBlue">
+                                    Висота (<code class="inline-tag">height</code>):
+                                </label>
+                                <select id="builder-height" class="w-full px-2.5 py-1.5 rounded-xl border-2 border-ukrBlue bg-white font-bold text-xs sm:text-sm text-ukrDarkBlue">
+                                    <option value="auto" selected>auto (пропорційно)</option>
+                                    <option value="200">200</option>
+                                    <option value="240">240</option>
+                                    <option value="315">315</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Огорнути у <figure> з <figcaption> (для img) -->
+                        <div id="field-figure-wrap" class="space-y-2 pt-1">
+                            <label class="flex items-center gap-2.5 bg-white p-2.5 rounded-xl border border-blue-200 cursor-pointer">
+                                <input type="checkbox" id="builder-use-figure" class="w-4 h-4 accent-ukrBlue">
+                                <span class="text-sm font-bold text-gray-800">Огорнути у <code class="inline-tag">&lt;figure&gt;</code> та <code class="inline-tag">&lt;figcaption&gt;</code></span>
+                            </label>
+                            <input type="text" id="builder-caption" class="hidden w-full px-3.5 py-2 rounded-xl border-2 border-ukrBlue bg-white font-semibold text-sm text-gray-800" value="Підпис до зображення">
+                        </div>
+
+                        <!-- Атрибути controls, loop, muted, autoplay (для audio та video) -->
+                        <div id="field-flags-wrap" class="hidden space-y-2 pt-1">
+                            <span class="block text-sm font-extrabold text-ukrDarkBlue">Атрибути програвача:</span>
+                            <label class="flex items-center gap-2.5 bg-white p-2.5 rounded-xl border border-blue-200 cursor-pointer">
+                                <input type="checkbox" id="builder-controls" checked class="w-4 h-4 accent-ukrBlue">
+                                <span class="text-sm font-bold text-gray-800"><code class="inline-tag">controls</code> — панель керування</span>
+                            </label>
+                            <label class="flex items-center gap-2.5 bg-white p-2.5 rounded-xl border border-blue-200 cursor-pointer">
+                                <input type="checkbox" id="builder-loop" class="w-4 h-4 accent-ukrBlue">
+                                <span class="text-sm font-bold text-gray-800"><code class="inline-tag">loop</code> — циклічний повтор</span>
+                            </label>
+                            <label class="flex items-center gap-2.5 bg-white p-2.5 rounded-xl border border-blue-200 cursor-pointer">
+                                <input type="checkbox" id="builder-muted" class="w-4 h-4 accent-ukrBlue">
+                                <span class="text-sm font-bold text-gray-800"><code class="inline-tag">muted</code> — вимкнути звук на старті</span>
+                            </label>
+                            <label class="flex items-center gap-2.5 bg-white p-2.5 rounded-xl border border-blue-200 cursor-pointer">
+                                <input type="checkbox" id="builder-autoplay" class="w-4 h-4 accent-ukrBlue">
+                                <span class="text-sm font-bold text-gray-800"><code class="inline-tag">autoplay</code> — автозапуск</span>
+                            </label>
+                        </div>
+
+                        <!-- Атрибут allowfullscreen (для youtube iframe) -->
+                        <div id="field-allowfullscreen-wrap" class="hidden space-y-2 pt-1">
+                            <label class="flex items-center gap-2.5 bg-white p-2.5 rounded-xl border border-blue-200 cursor-pointer">
+                                <input type="checkbox" id="builder-allowfullscreen" checked class="w-4 h-4 accent-ukrBlue">
+                                <span class="text-sm font-bold text-gray-800"><code class="inline-tag">allowfullscreen</code> — повноекранний режим</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Згенерований код та живий попередній перегляд -->
+                    <div class="lg:col-span-7 space-y-5">
+                        <div class="bg-slate-900 rounded-2xl p-4 sm:p-5 border-2 border-ukrDarkBlue space-y-3">
+                            <div class="flex flex-wrap justify-between items-center gap-2">
+                                <span class="text-xs font-extrabold uppercase tracking-wider text-ukrYellow">
+                                    HTML-код із підсвіткою синтаксису:
+                                </span>
+                                <div class="flex items-center gap-2">
+                                    <span id="copy-toast" class="hidden text-xs font-extrabold bg-green-600 text-white px-2.5 py-1 rounded-lg">
+                                        ✅ Скопійовано!
+                                    </span>
+                                    <button type="button" id="btn-copy-code" class="px-3.5 py-1.5 rounded-xl bg-ukrYellow text-ukrDarkBlue font-extrabold text-xs hover:opacity-90 transition-all cursor-pointer">
+                                        📋 Копіювати код
+                                    </button>
+                                </div>
+                            </div>
+                            <pre id="generated-html-code" class="text-xs sm:text-sm text-gray-100 overflow-x-auto leading-relaxed whitespace-pre-wrap break-words"></pre>
+                        </div>
+
+                        <div class="bg-ukrSoftYellow border-2 border-ukrYellow rounded-2xl p-5 space-y-3">
+                            <div class="flex flex-wrap justify-between items-center gap-2">
+                                <h3 class="text-base sm:text-lg font-extrabold text-ukrDarkBlue">
+                                    👁️ Живий попередній перегляд:
+                                </h3>
+                                <span id="preview-status-badge" class="text-xs font-bold bg-white text-ukrDarkBlue px-3 py-1 rounded-full border border-amber-300">
+                                    Готово
+                                </span>
+                            </div>
+                            <div id="live-media-preview" class="bg-white border-2 border-blue-200 rounded-2xl p-4 flex flex-col items-center justify-center min-h-[220px]"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- ВКЛАДКА 3: 3. ТРЕНАЖЕР ПОМИЛОК                           -->
+        <!-- ========================================================= -->
+        <section id="panel-debugger" class="tab-panel space-y-6">
+            <div class="card-surface bg-white rounded-2xl p-5 sm:p-8 shadow-sm border-t-8 border-ukrBlue space-y-6">
+                <div class="flex flex-wrap justify-between items-center gap-3">
+                    <div>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-ukrDarkBlue">
+                            🐞 Тренажер помилок
+                        </h2>
+                        <p class="text-gray-700 text-sm sm:text-base mt-1">
+                            Проаналізуй реальну ситуацію та фрагмент HTML-коду, обери виправлений варіант і перевір себе.
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-3 shrink-0">
+                        <div class="bg-ukrLightBlue border-2 border-ukrBlue px-4 py-2 rounded-xl text-center">
+                            <span class="text-xs font-bold text-gray-600 block">Виконано</span>
+                            <span id="debug-score-badge" class="text-xl font-extrabold text-ukrBlue">0 / 6</span>
+                        </div>
+                        <button type="button" id="btn-debug-shuffle" class="px-4 py-2.5 rounded-xl bg-ukrYellow text-ukrDarkBlue border-2 border-ukrDarkBlue font-extrabold text-xs sm:text-sm hover:opacity-90 transition-all shadow cursor-pointer">
+                            🔄 Перемішати завдання
+                        </button>
+                    </div>
+                </div>
+
+                <div id="debugger-cards-list" class="space-y-5"></div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- ВКЛАДКА 4: 4. ТЕСТ (8 ЗАПИТАНЬ, МАКСИМУМ 10 БАЛІВ)         -->
+        <!-- ========================================================= -->
+        <section id="panel-quiz" class="tab-panel space-y-6">
+            <div class="card-surface bg-white rounded-2xl p-5 sm:p-8 shadow-sm border-t-8 border-ukrYellow space-y-6">
+                <div class="flex flex-wrap justify-between items-center gap-3">
+                    <div>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-ukrDarkBlue">
+                            🎓 Тест: Медіа-об’єкти у HTML
+                        </h2>
+                        <p class="text-gray-700 text-sm sm:text-base mt-1">
+                            8 запитань із 4 варіантами відповіді. Варіанти перемішуються за алгоритмом Фішера — Єйтса під час кожного запуску тесту. Максимальна оцінка — 10 балів.
+                        </p>
+                    </div>
+                    <div class="bg-ukrSoftYellow border-2 border-ukrYellow px-4 py-2 rounded-xl text-center shrink-0">
+                        <span class="text-xs font-bold text-gray-700 block">Правильно</span>
+                        <span id="quiz-score-badge" class="text-xl font-extrabold text-ukrBlue">0 / 8</span>
+                    </div>
+                </div>
+
+                <div id="quiz-question-container"></div>
+
+                <div id="quiz-summary-panel" class="hidden bg-ukrLightBlue border-2 border-ukrBlue rounded-2xl p-6 sm:p-8 text-center space-y-5">
+                    <div class="text-5xl">🏆</div>
+                    <h3 class="text-2xl sm:text-3xl font-extrabold text-ukrDarkBlue">Тест завершено!</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-2xl mx-auto">
+                        <div class="bg-white p-4 rounded-xl border-2 border-ukrBlue">
+                            <span class="text-xs font-bold text-gray-500 block">Правильні відповіді</span>
+                            <span id="res-correct-count" class="text-2xl font-extrabold text-ukrDarkBlue mono-code">0 / 8</span>
+                        </div>
+                        <div class="bg-white p-4 rounded-xl border-2 border-ukrYellow">
+                            <span class="text-xs font-bold text-gray-500 block">Успішність</span>
+                            <span id="res-percent-val" class="text-2xl font-extrabold text-ukrBlue mono-code">0%</span>
+                        </div>
+                        <div class="bg-white p-4 rounded-xl border-2 border-green-500">
+                            <span class="text-xs font-bold text-gray-500 block">Оцінка (макс. 10 балів)</span>
+                            <span id="res-score-10" class="text-2xl font-extrabold text-green-700 mono-code">0 з 10 балів</span>
+                        </div>
+                    </div>
+                    <p id="res-comment-text" class="text-base sm:text-lg font-bold text-gray-800 max-w-xl mx-auto"></p>
+                    <button type="button" id="btn-quiz-restart" class="px-6 py-3 rounded-xl bg-ukrBlue text-white font-extrabold text-sm sm:text-base hover:bg-ukrDarkBlue transition-all shadow cursor-pointer">
+                        🔄 Пройти ще раз
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Нижній колонтитул -->
+    <footer class="bg-ukrDarkBlue text-white py-5 mt-8 border-t-4 border-ukrYellow w-full">
+        <div class="w-full max-w-6xl mx-auto px-3 sm:px-6 flex flex-wrap justify-between items-center gap-2 text-xs sm:text-sm">
+            <p class="font-bold">Вставляння зображень, аудіо та відео об’єктів у HTML</p>
+            <p class="text-ukrYellow font-semibold">Інтерактивний практикум із веб-розробки</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            /* =========================================================
+               1. НАВІГАЦІЯ ТА КНОПКИ ДОСТУПНОСТІ
+               ========================================================= */
+            const tabButtons = document.querySelectorAll('#main-nav .tab-btn');
+            const tabPanels = document.querySelectorAll('.tab-panel');
+            let stopActivePlayback = null;
+
+            function openTab(tabName) {
+                if (typeof stopActivePlayback === 'function') {
+                    stopActivePlayback();
+                }
+
+                tabPanels.forEach(panel => {
+                    panel.classList.toggle('active', panel.id === 'panel-' + tabName);
+                });
+
+                tabButtons.forEach(btn => {
+                    const isCurrent = btn.getAttribute('data-tab') === tabName;
+                    btn.classList.toggle('active-tab', isCurrent);
+                    if (isCurrent) {
+                        btn.classList.add('bg-ukrYellow', 'text-ukrDarkBlue', 'shadow');
+                        btn.classList.remove('bg-ukrDarkBlue', 'text-white');
+                    } else {
+                        btn.classList.remove('bg-ukrYellow', 'text-ukrDarkBlue', 'shadow');
+                        btn.classList.add('bg-ukrDarkBlue', 'text-white');
+                    }
+                });
+            }
+
+            tabButtons.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const target = this.getAttribute('data-tab');
+                    if (target) openTab(target);
+                });
+            });
+
+            // Перемикач «🔠 Шрифт А+»
+            document.getElementById('btn-font-toggle').addEventListener('click', function() {
+                document.body.classList.toggle('large-font');
+                this.innerText = document.body.classList.contains('large-font') ? '🔠 Звичайний шрифт' : '🔠 Шрифт А+';
+            });
+
+            // Перемикач «👁️ Високий контраст»
+            document.getElementById('btn-contrast-toggle').addEventListener('click', function() {
+                document.body.classList.toggle('high-contrast');
+                this.innerText = document.body.classList.contains('high-contrast') ? '👁️ Звичайний контраст' : '👁️ Високий контраст';
+            });
+
+            /* =========================================================
+               2. КОНСТРУКТОР ТЕГІВ (<img>, <audio>, <video>, YouTube <iframe>)
+               ========================================================= */
+            let currentMediaType = 'img';
+
+            const srcLabelEl = document.getElementById('builder-src-label');
+            const inputSrc = document.getElementById('builder-src');
+            const inputAlt = document.getElementById('builder-alt');
+            const inputPoster = document.getElementById('builder-poster');
+            const inputTitle = document.getElementById('builder-title');
+            const inputWidth = document.getElementById('builder-width');
+            const selectHeight = document.getElementById('builder-height');
+            const widthValLabel = document.getElementById('builder-width-val');
+            const checkFigure = document.getElementById('builder-use-figure');
+            const inputCaption = document.getElementById('builder-caption');
+            const checkControls = document.getElementById('builder-controls');
+            const checkLoop = document.getElementById('builder-loop');
+            const checkMuted = document.getElementById('builder-muted');
+            const checkAutoplay = document.getElementById('builder-autoplay');
+            const checkAllowFullscreen = document.getElementById('builder-allowfullscreen');
+
+            const presetsConfig = {
+                img: [
+                    { label: 'images/panorama.svg', value: 'images/panorama.svg', alt: 'Панорама з блакитним небом і жовтим полем' },
+                    { label: 'images/logo.png', value: 'images/logo.png', alt: 'Емблема веб-проєкту на прозорому тлі' },
+                    { label: 'missing-photo.jpg (тест збою)', value: 'missing-photo.jpg', alt: 'Схема проїзду до головного корпусу' }
+                ],
+                audio: [
+                    { label: 'sounds/podcast.ogg', value: 'sounds/podcast.ogg' },
+                    { label: 'audio/track.mp3', value: 'audio/track.mp3' }
+                ],
+                video: [
+                    { label: 'video/presentation.mp4', value: 'video/presentation.mp4' },
+                    { label: 'video/clip.webm', value: 'video/clip.webm' }
+                ],
+                youtube: [
+                    { label: 'YouTube Embed (dQw4w9WgXcQ)', value: 'https://www.youtube.com/embed/dQw4w9WgXcQ', title: 'Навчальне відео з YouTube' },
+                    { label: 'YouTube Embed (M7lc1UVf-VE)', value: 'https://www.youtube.com/embed/M7lc1UVf-VE', title: 'Довідковий ролик YouTube API' }
+                ]
+            };
+
+            function escapeHtml(str) {
+                return String(str)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;');
+            }
+
+            // Підсвічування синтаксису згенерованого HTML-коду
+            function highlightHtmlCode(rawHtml) {
+                const escaped = escapeHtml(rawHtml);
+                return escaped.replace(/(&lt;\/?)([a-zA-Z0-9-]+)([\s\S]*?)(\/?&gt;)/g, function(_, openBracket, tagName, attrs, closeBracket) {
+                    const styledAttrs = attrs.replace(/([a-zA-Z-]+)(=)(&quot;.*?&quot;)/g,
+                        '<span class="text-sky-300">$1</span><span class="text-white">$2</span><span class="text-emerald-300">$3</span>'
+                    ).replace(/\b(controls|loop|muted|autoplay|allowfullscreen)\b/g,
+                        '<span class="text-sky-300 font-bold">$1</span>'
+                    );
+                    return `<span class="text-gray-400">${openBracket}</span><span class="text-ukrYellow font-bold">${tagName}</span>${styledAttrs}<span class="text-gray-400">${closeBracket}</span>`;
+                });
+            }
+
+            function renderPresetsForType(type) {
+                const wrap = document.getElementById('builder-src-presets');
+                wrap.innerHTML = '';
+                presetsConfig[type].forEach(preset => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'px-2.5 py-1 rounded-lg bg-white border border-ukrBlue text-ukrDarkBlue font-bold text-xs hover:bg-ukrYellow transition-all cursor-pointer';
+                    btn.innerText = preset.label;
+                    btn.addEventListener('click', function() {
+                        inputSrc.value = preset.value;
+                        if (preset.alt) inputAlt.value = preset.alt;
+                        if (preset.title) inputTitle.value = preset.title;
+                        updateBuilder();
+                    });
+                    wrap.appendChild(btn);
+                });
+            }
+
+            function switchBuilderMediaType(type) {
+                if (typeof stopActivePlayback === 'function') {
+                    stopActivePlayback();
+                }
+                currentMediaType = type;
+
+                document.querySelectorAll('.media-type-btn').forEach(btn => {
+                    const active = btn.getAttribute('data-media') === type;
+                    if (active) {
+                        btn.className = 'media-type-btn px-4 py-2.5 rounded-xl font-extrabold text-xs sm:text-sm bg-ukrBlue text-white border-2 border-ukrDarkBlue shadow cursor-pointer';
+                    } else {
+                        btn.className = 'media-type-btn px-4 py-2.5 rounded-xl font-extrabold text-xs sm:text-sm bg-white text-ukrDarkBlue border-2 border-ukrBlue hover:bg-ukrYellow cursor-pointer';
+                    }
+                });
+
+                srcLabelEl.innerHTML = type === 'youtube'
+                    ? 'Посилання вбудовування (<code class="inline-tag">src</code>):'
+                    : 'Шлях до файлу (<code class="inline-tag">src</code>):';
+
+                document.getElementById('field-alt-wrap').classList.toggle('hidden', type !== 'img');
+                document.getElementById('field-figure-wrap').classList.toggle('hidden', type !== 'img');
+                document.getElementById('field-poster-wrap').classList.toggle('hidden', type !== 'video');
+                document.getElementById('field-title-wrap').classList.toggle('hidden', type !== 'youtube');
+                document.getElementById('field-dimensions-wrap').classList.toggle('hidden', type === 'audio');
+                document.getElementById('field-flags-wrap').classList.toggle('hidden', type !== 'audio' && type !== 'video');
+                document.getElementById('field-allowfullscreen-wrap').classList.toggle('hidden', type !== 'youtube');
+
+                if (type === 'youtube') {
+                    selectHeight.value = '315';
+                } else if (selectHeight.value === '315') {
+                    selectHeight.value = 'auto';
+                }
+
+                inputSrc.value = presetsConfig[type][0].value;
+                if (type === 'img') {
+                    inputAlt.value = presetsConfig.img[0].alt;
+                } else if (type === 'youtube') {
+                    inputTitle.value = presetsConfig.youtube[0].title;
+                }
+
+                renderPresetsForType(type);
+                updateBuilder();
+            }
+
+            let rawGeneratedCode = '';
+
+            function updateBuilder() {
+                if (typeof stopActivePlayback === 'function') {
+                    stopActivePlayback();
+                }
+
+                const srcVal = inputSrc.value.trim() || 'media-file';
+                const widthVal = inputWidth.value;
+                const heightVal = selectHeight.value;
+                widthValLabel.innerText = widthVal;
+
+                const previewContainer = document.getElementById('live-media-preview');
+                const statusBadge = document.getElementById('preview-status-badge');
+
+                if (currentMediaType === 'img') {
+                    const altVal = inputAlt.value.trim();
+                    const useFig = checkFigure.checked;
+                    const capVal = inputCaption.value.trim() || 'Підпис до зображення';
+                    inputCaption.classList.toggle('hidden', !useFig);
+
+                    const heightAttr = heightVal !== 'auto' ? ` height="${heightVal}"` : '';
+                    const imgTag = `<img src="${srcVal}" alt="${altVal}" width="${widthVal}"${heightAttr}>`;
+                    rawGeneratedCode = useFig
+                        ? `<figure>\n  ${imgTag}\n  <figcaption>${capVal}</figcaption>\n</figure>`
+                        : imgTag;
+
+                    const isBroken = /missing|broken|error|404/i.test(srcVal);
+                    const previewW = Math.min(Number(widthVal), 440);
+                    const previewHStyle = heightVal !== 'auto' ? `height: ${Math.min(Number(heightVal), 280)}px;` : 'height: auto;';
+
+                    if (isBroken) {
+                        statusBadge.innerText = '⚠️ Збій завантаження — показано alt';
+                        previewContainer.innerHTML = `
+                            <figure class="flex flex-col items-center text-center max-w-full">
+                                <div style="width: ${previewW}px; max-width: 100%;" class="border-2 border-dashed border-red-400 bg-red-50 rounded-xl p-4 flex items-center gap-3 text-left">
+                                    <span class="text-2xl shrink-0">🖼️❌</span>
+                                    <span class="text-sm font-bold text-red-900 break-words">
+                                        ${altVal ? escapeHtml(altVal) : '<em class="text-red-600">(Атрибут alt не заповнено)</em>'}
+                                    </span>
+                                </div>
+                                ${useFig ? `<figcaption class="text-xs sm:text-sm font-bold text-gray-700 mt-2">${escapeHtml(capVal)}</figcaption>` : ''}
+                            </figure>
+                        `;
+                    } else {
+                        statusBadge.innerText = `🖼️ Зображення (${widthVal} × ${heightVal})`;
+                        const isLogo = /logo/i.test(srcVal);
+                        const graphicSvg = isLogo
+                            ? `<svg viewBox="0 0 360 220" style="width: 100%; ${previewHStyle}" class="rounded-xl border-2 border-ukrBlue bg-ukrLightBlue shadow-sm" role="img" aria-label="${escapeHtml(altVal)}">
+                                   <circle cx="180" cy="100" r="56" fill="#005BBB"/>
+                                   <circle cx="180" cy="100" r="32" fill="#FFD500"/>
+                                   <text x="180" y="190" text-anchor="middle" fill="#003570" font-family="sans-serif" font-weight="800" font-size="18">LOGO &lt;img&gt;</text>
+                               </svg>`
+                            : `<svg viewBox="0 0 360 220" style="width: 100%; ${previewHStyle}" class="rounded-xl border-2 border-ukrBlue shadow-sm" role="img" aria-label="${escapeHtml(altVal)}">
+                                   <rect width="360" height="125" fill="#005BBB"/>
+                                   <rect y="125" width="360" height="95" fill="#FFD500"/>
+                                   <circle cx="290" cy="54" r="24" fill="#FFD500"/>
+                                   <polygon points="25,125 110,58 195,125" fill="#003570"/>
+                                   <polygon points="135,125 225,66 320,125" fill="#1D4ED8"/>
+                               </svg>`;
+
+                        previewContainer.innerHTML = `
+                            <figure class="flex flex-col items-center text-center max-w-full">
+                                <div style="width: ${previewW}px; max-width: 100%;">
+                                    ${graphicSvg}
+                                </div>
+                                ${useFig ? `<figcaption class="text-xs sm:text-sm font-bold text-ukrDarkBlue mt-2">${escapeHtml(capVal)}</figcaption>` : ''}
+                                <span class="text-xs text-gray-500 mt-1.5">alt: «${escapeHtml(altVal || 'не вказано')}»</span>
+                            </figure>
+                        `;
+                    }
+                } else if (currentMediaType === 'audio') {
+                    const hasControls = checkControls.checked;
+                    const hasLoop = checkLoop.checked;
+                    const hasMuted = checkMuted.checked;
+                    const hasAutoplay = checkAutoplay.checked;
+
+                    const flags = [
+                        hasControls ? 'controls' : '',
+                        hasLoop ? 'loop' : '',
+                        hasMuted ? 'muted' : '',
+                        hasAutoplay ? 'autoplay' : ''
+                    ].filter(Boolean).join(' ');
+
+                    const mime = srcVal.endsWith('.mp3') ? 'audio/mpeg' : 'audio/ogg';
+                    rawGeneratedCode = `<audio${flags ? ' ' + flags : ''}>\n  <source src="${srcVal}" type="${mime}">\n  Ваш браузер не підтримує відтворення аудіо.\n</audio>`;
+
+                    if (!hasControls) {
+                        statusBadge.innerText = '🙈 controls вимкнено';
+                        previewContainer.innerHTML = `
+                            <div class="text-center p-4 space-y-2">
+                                <p class="text-sm font-extrabold text-amber-800">
+                                    Без атрибута <code class="inline-tag">controls</code> стандартна панель керування аудіо не показана.
+                                </p>
+                                <p class="text-xs text-gray-600">Познач <strong>controls</strong> ліворуч, щоб активувати програвач.</p>
+                            </div>
+                        `;
+                    } else {
+                        statusBadge.innerText = '🎵 Аудіоплеєр (Web Audio API)';
+                        setupAudioPreview(previewContainer, srcVal, hasLoop, hasMuted);
+                    }
+                } else if (currentMediaType === 'video') {
+                    const hasControls = checkControls.checked;
+                    const hasLoop = checkLoop.checked;
+                    const hasMuted = checkMuted.checked;
+                    const hasAutoplay = checkAutoplay.checked;
+                    const posterVal = inputPoster.value.trim();
+
+                    const heightAttr = heightVal !== 'auto' ? ` height="${heightVal}"` : '';
+                    const flags = [
+                        `width="${widthVal}"`,
+                        heightAttr.trim(),
+                        hasControls ? 'controls' : '',
+                        posterVal ? `poster="${posterVal}"` : '',
+                        hasLoop ? 'loop' : '',
+                        hasMuted ? 'muted' : '',
+                        hasAutoplay ? 'autoplay' : ''
+                    ].filter(Boolean).join(' ');
+
+                    const mime = srcVal.endsWith('.webm') ? 'video/webm' : 'video/mp4';
+                    rawGeneratedCode = `<video ${flags}>\n  <source src="${srcVal}" type="${mime}">\n  Ваш браузер не підтримує тег video.\n</video>`;
+
+                    statusBadge.innerText = `🎬 Відеоплеєр (${widthVal} × ${heightVal})`;
+                    setupVideoPreview(previewContainer, widthVal, heightVal, hasControls, hasLoop, hasMuted, posterVal);
+                } else if (currentMediaType === 'youtube') {
+                    const titleVal = inputTitle.value.trim() || 'Вбудоване відео з YouTube';
+                    const fsFlag = checkAllowFullscreen.checked ? ' allowfullscreen' : '';
+                    const hNum = heightVal === 'auto' ? Math.round(Number(widthVal) * 9 / 16) : Number(heightVal);
+
+                    rawGeneratedCode = `<iframe width="${widthVal}" height="${hNum}" src="${srcVal}" title="${titleVal}"${fsFlag}></iframe>`;
+                    statusBadge.innerText = `📺 YouTube <iframe> (${widthVal} × ${hNum})`;
+
+                    const previewW = Math.min(Number(widthVal), 460);
+                    const previewH = Math.min(hNum, 260);
+                    previewContainer.innerHTML = `
+                        <div style="width: ${previewW}px; height: ${previewH}px; max-width: 100%;" class="rounded-2xl overflow-hidden border-2 border-ukrDarkBlue bg-slate-900 flex flex-col justify-between p-4 text-white shadow-md">
+                            <div class="flex items-center justify-between text-xs text-ukrYellow font-bold">
+                                <span class="mono-code truncate">&lt;iframe&gt; YouTube</span>
+                                <span>${checkAllowFullscreen.checked ? '⛶ fullscreen' : 'standard'}</span>
+                            </div>
+                            <div class="text-center space-y-2 my-auto">
+                                <div class="inline-flex items-center justify-center w-14 h-10 rounded-xl bg-red-600 text-white font-extrabold text-sm shadow">
+                                    ▶ YT
+                                </div>
+                                <p class="text-sm font-extrabold text-white px-2 break-words">${escapeHtml(titleVal)}</p>
+                                <p class="text-[11px] text-gray-300 mono-code truncate px-2">${escapeHtml(srcVal)}</p>
+                            </div>
+                            <p class="text-[11px] text-amber-300 text-center">
+                                Вбудований зовнішній плеєр із параметрами розміру та заголовка
+                            </p>
+                        </div>
+                    `;
+                }
+
+                document.getElementById('generated-html-code').innerHTML = highlightHtmlCode(rawGeneratedCode);
+            }
+
+            // Синтезований аудіоплеєр на Web Audio API
+            function setupAudioPreview(container, fileName, isLoop, isMuted) {
+                let audioCtx = null;
+                let intervalId = null;
+                let isPlaying = false;
+                let stepIdx = 0;
+                let mutedFlag = isMuted;
+                const scale = [261.63, 329.63, 392.00, 523.25, 392.00, 329.63, 293.66, 392.00];
+
+                container.innerHTML = `
+                    <div class="w-full max-w-md bg-slate-100 border-2 border-ukrBlue rounded-2xl p-4 space-y-3 shadow-sm">
+                        <div class="flex items-center justify-between text-xs font-bold text-ukrDarkBlue">
+                            <span class="mono-code truncate">🎵 ${escapeHtml(fileName)}</span>
+                            <span>${isLoop ? '🔁 loop' : 'одноразово'}</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <button type="button" id="sim-audio-btn" class="px-3.5 py-2 rounded-xl bg-ukrBlue text-white font-extrabold text-xs sm:text-sm hover:bg-ukrDarkBlue cursor-pointer shrink-0">
+                                ▶️ Пуск
+                            </button>
+                            <div class="flex-grow bg-gray-300 h-2.5 rounded-full overflow-hidden">
+                                <div id="sim-audio-progress" class="bg-ukrBlue h-full w-0 transition-all"></div>
+                            </div>
+                            <button type="button" id="sim-audio-mute" class="px-2.5 py-1.5 rounded-lg bg-white border border-gray-300 text-xs font-bold cursor-pointer shrink-0">
+                                ${mutedFlag ? '🔇' : '🔊'}
+                            </button>
+                        </div>
+                        <p class="text-[11px] text-gray-600 text-center">Натисни «Пуск» для прослуховування звукового сигналу</p>
+                    </div>
+                `;
+
+                const playBtn = document.getElementById('sim-audio-btn');
+                const barEl = document.getElementById('sim-audio-progress');
+                const muteBtn = document.getElementById('sim-audio-mute');
+
+                function triggerTone(freq) {
+                    if (mutedFlag) return;
+                    if (!audioCtx) {
+                        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                        if (AudioContextClass) audioCtx = new AudioContextClass();
+                    }
+                    if (!audioCtx) return;
+                    if (audioCtx.state === 'suspended') audioCtx.resume();
+
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                    gain.gain.setValueAtTime(0.14, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.26);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.27);
+                }
+
+                function stopAudio() {
+                    isPlaying = false;
+                    if (intervalId) {
+                        clearInterval(intervalId);
+                        intervalId = null;
+                    }
+                    if (playBtn) playBtn.innerText = '▶️ Пуск';
+                }
+
+                stopActivePlayback = stopAudio;
+
+                playBtn.addEventListener('click', function() {
+                    if (isPlaying) {
+                        stopAudio();
+                        return;
+                    }
+                    isPlaying = true;
+                    playBtn.innerText = '⏸️ Пауза';
+                    triggerTone(scale[stepIdx % scale.length]);
+                    barEl.style.width = `${((stepIdx % scale.length) + 1) / scale.length * 100}%`;
+
+                    intervalId = setInterval(() => {
+                        stepIdx++;
+                        if (stepIdx >= scale.length) {
+                            if (isLoop) {
+                                stepIdx = 0;
+                            } else {
+                                stepIdx = 0;
+                                barEl.style.width = '0%';
+                                stopAudio();
+                                return;
+                            }
+                        }
+                        triggerTone(scale[stepIdx]);
+                        barEl.style.width = `${((stepIdx + 1) / scale.length) * 100}%`;
+                    }, 340);
+                });
+
+                muteBtn.addEventListener('click', function() {
+                    mutedFlag = !mutedFlag;
+                    muteBtn.innerText = mutedFlag ? '🔇' : '🔊';
+                });
+            }
+
+            // Анімований відеоплеєр на HTML5 Canvas
+            function setupVideoPreview(container, widthPx, heightVal, hasControls, isLoop, isMuted, posterVal) {
+                const displayW = Math.min(Number(widthPx), 440);
+                const displayHStyle = heightVal !== 'auto' ? `height: ${Math.min(Number(heightVal), 260)}px;` : 'height: auto;';
+                let rafId = null;
+                let playing = false;
+                let tick = 0;
+                const totalTicks = 240;
+
+                container.innerHTML = `
+                    <div style="width: ${displayW}px; max-width: 100%;" class="rounded-2xl overflow-hidden border-2 border-ukrDarkBlue bg-slate-900 shadow-md">
+                        <canvas id="sim-video-canvas" width="440" height="240" style="width: 100%; ${displayHStyle}" class="block"></canvas>
+                        ${hasControls ? `
+                        <div class="bg-slate-800 text-white px-3 py-2 flex items-center gap-2.5 text-xs">
+                            <button type="button" id="sim-video-btn" class="px-3 py-1 rounded-lg bg-ukrYellow text-ukrDarkBlue font-extrabold cursor-pointer shrink-0">
+                                ▶️ Пуск
+                            </button>
+                            <div class="flex-grow bg-slate-600 h-2 rounded-full overflow-hidden">
+                                <div id="sim-video-bar" class="bg-ukrYellow h-full w-0"></div>
+                            </div>
+                            <span class="font-bold text-amber-300 shrink-0">${isMuted ? '🔇' : '🔊'} ${isLoop ? '🔁' : ''}</span>
+                        </div>
+                        ` : `
+                        <div class="bg-amber-100 text-amber-900 px-3 py-1.5 text-xs font-bold text-center">
+                            Панель керування відсутня без атрибута controls
+                        </div>
+                        `}
+                    </div>
+                `;
+
+                const vCanvas = document.getElementById('sim-video-canvas');
+                const vCtx = vCanvas.getContext('2d');
+                const playBtn = document.getElementById('sim-video-btn');
+                const progBar = document.getElementById('sim-video-bar');
+
+                function renderPosterFrame() {
+                    vCtx.fillStyle = '#003570';
+                    vCtx.fillRect(0, 0, 440, 240);
+                    vCtx.fillStyle = '#005BBB';
+                    vCtx.fillRect(16, 16, 408, 208);
+
+                    vCtx.fillStyle = '#FFD500';
+                    vCtx.beginPath();
+                    vCtx.arc(220, 102, 34, 0, Math.PI * 2);
+                    vCtx.fill();
+
+                    vCtx.fillStyle = '#003570';
+                    vCtx.beginPath();
+                    vCtx.moveTo(212, 87);
+                    vCtx.lineTo(238, 102);
+                    vCtx.lineTo(212, 117);
+                    vCtx.closePath();
+                    vCtx.fill();
+
+                    vCtx.fillStyle = '#FFFFFF';
+                    vCtx.font = 'bold 14px sans-serif';
+                    vCtx.textAlign = 'center';
+                    vCtx.fillText(posterVal ? `poster="${posterVal}"` : 'Початковий кадр (poster не вказано)', 220, 170);
+                }
+
+                function renderMotionFrame(t) {
+                    vCtx.fillStyle = '#0F172A';
+                    vCtx.fillRect(0, 0, 440, 240);
+
+                    for (let i = 0; i < 3; i++) {
+                        vCtx.strokeStyle = i % 2 === 0 ? '#005BBB' : '#FFD500';
+                        vCtx.lineWidth = 4;
+                        vCtx.beginPath();
+                        for (let x = 0; x <= 440; x += 10) {
+                            const y = 122 + Math.sin((x + t * 5 + i * 45) * 0.03) * (32 + i * 10);
+                            if (x === 0) vCtx.moveTo(x, y);
+                            else vCtx.lineTo(x, y);
+                        }
+                        vCtx.stroke();
+                    }
+
+                    const cx = 42 + ((t * 3) % 356);
+                    vCtx.fillStyle = '#FFD500';
+                    vCtx.beginPath();
+                    vCtx.arc(cx, 58, 16, 0, Math.PI * 2);
+                    vCtx.fill();
+
+                    vCtx.fillStyle = '#FFFFFF';
+                    vCtx.font = 'bold 13px monospace';
+                    vCtx.textAlign = 'left';
+                    vCtx.fillText(`<video> • Кадр ${t}/${totalTicks}`, 18, 220);
+                }
+
+                function stopVideo() {
+                    playing = false;
+                    if (rafId) {
+                        cancelAnimationFrame(rafId);
+                        rafId = null;
+                    }
+                    if (playBtn) playBtn.innerText = '▶️ Пуск';
+                }
+
+                stopActivePlayback = stopVideo;
+                renderPosterFrame();
+
+                function stepAnimation() {
+                    if (!playing) return;
+                    tick++;
+                    if (tick > totalTicks) {
+                        if (isLoop) {
+                            tick = 1;
+                        } else {
+                            tick = 0;
+                            if (progBar) progBar.style.width = '0%';
+                            renderPosterFrame();
+                            stopVideo();
+                            return;
+                        }
+                    }
+                    renderMotionFrame(tick);
+                    if (progBar) progBar.style.width = `${(tick / totalTicks) * 100}%`;
+                    rafId = requestAnimationFrame(stepAnimation);
+                }
+
+                if (playBtn) {
+                    playBtn.addEventListener('click', function() {
+                        if (playing) {
+                            stopVideo();
+                        } else {
+                            playing = true;
+                            playBtn.innerText = '⏸️ Пауза';
+                            rafId = requestAnimationFrame(stepAnimation);
+                        }
+                    });
+                }
+            }
+
+            document.querySelectorAll('.media-type-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const media = this.getAttribute('data-media');
+                    if (media) switchBuilderMediaType(media);
+                });
+            });
+
+            [
+                inputSrc, inputAlt, inputPoster, inputTitle, inputWidth,
+                selectHeight, checkFigure, inputCaption, checkControls,
+                checkLoop, checkMuted, checkAutoplay, checkAllowFullscreen
+            ].forEach(el => {
+                el.addEventListener('input', updateBuilder);
+                el.addEventListener('change', updateBuilder);
+            });
+
+            // Копіювання коду через execCommand для сумісності з iframe
+            document.getElementById('btn-copy-code').addEventListener('click', function() {
+                const tempArea = document.createElement('textarea');
+                tempArea.value = rawGeneratedCode;
+                tempArea.style.position = 'fixed';
+                tempArea.style.opacity = '0';
+                document.body.appendChild(tempArea);
+                tempArea.select();
+                try {
+                    document.execCommand('copy');
+                    const toast = document.getElementById('copy-toast');
+                    toast.classList.remove('hidden');
+                    setTimeout(() => toast.classList.add('hidden'), 2000);
+                } catch (err) {
+                    // Ігноруємо помилку копіювання
+                }
+                document.body.removeChild(tempArea);
+            });
+
+            /* =========================================================
+               3. ТРЕНАЖЕР ПОМИЛОК (6 КАРТОК БЕЗ ПРЯМИХ ПІДКАЗОК У ПИТАННІ)
+               ========================================================= */
+            const debugTasks = [
+                {
+                    id: 1,
+                    question: 'Чому валідатор HTML5 повідомляє про помилку під час перевірки цього фрагмента розмітки?',
+                    buggyCode: '<img src="photo.jpg" alt="Шкільний двір"></img>',
+                    options: [
+                        { code: '<img src="photo.jpg" alt="Шкільний двір">', isCorrect: true },
+                        { code: '<image src="photo.jpg" alt="Шкільний двір">', isCorrect: false },
+                        { code: '<img href="photo.jpg" alt="Шкільний двір"></img>', isCorrect: false }
+                    ],
+                    explanation: 'Тег <img> є одинарним (порожнім) у HTML5 і не має закривального тегу </img>.'
+                },
+                {
+                    id: 2,
+                    question: 'Чому відвідувач сторінки не бачить елементів керування звуком у браузері?',
+                    buggyCode: '<audio>\n  <source src="gimn.mp3" type="audio/mpeg">\n</audio>',
+                    options: [
+                        { code: '<audio controls>\n  <source src="gimn.mp3" type="audio/mpeg">\n</audio>', isCorrect: true },
+                        { code: '<audio alt="Гімн">\n  <source src="gimn.mp3" type="audio/mpeg">\n</audio>', isCorrect: false },
+                        { code: '<sound src="gimn.mp3" controls></sound>', isCorrect: false }
+                    ],
+                    explanation: 'Атрибут controls вмикає відображення кнопок відтворення, паузи та гучності в аудіопрогравачі.'
+                },
+                {
+                    id: 3,
+                    question: 'Чому браузер не підтягує файл логотипа за вказаною адресою?',
+                    buggyCode: '<img scr="images/logo.png" alt="Логотип проєкту">',
+                    options: [
+                        { code: '<img src="images/logo.png" alt="Логотип проєкту">', isCorrect: true },
+                        { code: '<img link="images/logo.png" alt="Логотип проєкту">', isCorrect: false },
+                        { code: '<img scr="images/logo.png" poster="Логотип">', isCorrect: false }
+                    ],
+                    explanation: 'Назва атрибута шляху до файлу — src, а не scr.'
+                },
+                {
+                    id: 4,
+                    question: 'Яка проблема доступності та резервного відображення є у цьому фрагменті?',
+                    buggyCode: '<img src="map.webp" width="500">',
+                    options: [
+                        { code: '<img src="map.webp" alt="Карта маршруту" width="500">', isCorrect: true },
+                        { code: '<img src="map.webp" controls width="500">', isCorrect: false },
+                        { code: '<img src="map.webp" type="image/webp" width="500">', isCorrect: false }
+                    ],
+                    explanation: 'Атрибут alt задає текстовий опис зображення для доступності та на випадок, коли файл не завантажився.'
+                },
+                {
+                    id: 5,
+                    question: 'Який недолік є у розмітці початкового кадру цього відеоплеєра?',
+                    buggyCode: '<video width="640" controls alt="preview.jpg">\n  <source src="movie.mp4" type="video/mp4">\n</video>',
+                    options: [
+                        { code: '<video width="640" controls poster="preview.jpg">\n  <source src="movie.mp4" type="video/mp4">\n</video>', isCorrect: true },
+                        { code: '<video width="640" controls src="preview.jpg">\n  <source src="movie.mp4" type="video/mp4">\n</video>', isCorrect: false },
+                        { code: '<video width="640" controls figcaption="preview.jpg">\n  <source src="movie.mp4" type="video/mp4">\n</video>', isCorrect: false }
+                    ],
+                    explanation: 'Для задання зображення-обкладинки відео використовується атрибут poster, а не alt.'
+                },
+                {
+                    id: 6,
+                    question: 'Чому браузер може відмовитися відтворювати файл через неточний тип джерела?',
+                    buggyCode: '<audio controls>\n  <source src="lecture.ogg" type="video/mp4">\n</audio>',
+                    options: [
+                        { code: '<audio controls>\n  <source src="lecture.ogg" type="audio/ogg">\n</audio>', isCorrect: true },
+                        { code: '<audio controls>\n  <source href="lecture.ogg" type="video/mp4">\n</audio>', isCorrect: false },
+                        { code: '<audio controls>\n  <source poster="lecture.ogg" type="video/mp4">\n</audio>', isCorrect: false }
+                    ],
+                    explanation: 'Атрибут type для файлу .ogg має відповідати аудіоформату Ogg — type="audio/ogg".'
+                }
+            ];
+
+            let debugSolvedList = new Array(debugTasks.length).fill(false);
+
+            // Перемішування масиву за алгоритмом Фішера — Єйтса
+            function shuffleFisherYates(items) {
+                const copy = items.map(entry => ({ ...entry }));
+                for (let i = copy.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [copy[i], copy[j]] = [copy[j], copy[i]];
+                }
+                return copy;
+            }
+
+            function renderDebuggerTasks() {
+                const listContainer = document.getElementById('debugger-cards-list');
+                listContainer.innerHTML = '';
+                debugSolvedList = new Array(debugTasks.length).fill(false);
+                document.getElementById('debug-score-badge').innerText = `0 / ${debugTasks.length}`;
+
+                debugTasks.forEach((task, idx) => {
+                    const shuffledOpts = shuffleFisherYates(task.options);
+                    const card = document.createElement('div');
+                    card.className = 'bg-ukrLightBlue border-2 border-ukrBlue rounded-2xl p-5 space-y-4';
+
+                    const topRow = document.createElement('div');
+                    topRow.className = 'flex flex-wrap justify-between items-start gap-2';
+                    topRow.innerHTML = `
+                        <h3 class="text-base sm:text-lg font-extrabold text-ukrDarkBlue">${idx + 1}. ${task.question}</h3>
+                        <span id="debug-status-${idx}" class="text-xs font-extrabold px-3 py-1 rounded-full bg-white text-gray-600 border border-gray-300 shrink-0">
+                            Очікує вибору
+                        </span>
+                    `;
+                    card.appendChild(topRow);
+
+                    const codeBox = document.createElement('pre');
+                    codeBox.className = 'bg-slate-900 text-amber-200 p-3.5 rounded-xl text-xs sm:text-sm overflow-x-auto border border-slate-700';
+                    codeBox.innerHTML = `<code>${escapeHtml(task.buggyCode)}</code>`;
+                    card.appendChild(codeBox);
+
+                    const optsGroup = document.createElement('div');
+                    optsGroup.className = 'space-y-2.5';
+
+                    const feedbackEl = document.createElement('div');
+                    feedbackEl.className = 'hidden p-4 rounded-xl border-2 text-xs sm:text-sm font-bold leading-relaxed';
+
+                    shuffledOpts.forEach(opt => {
+                        const optBtn = document.createElement('button');
+                        optBtn.type = 'button';
+                        optBtn.className = 'w-full text-left p-3.5 rounded-xl border-2 border-blue-200 bg-white hover:bg-ukrSoftYellow transition-all cursor-pointer';
+                        optBtn.innerHTML = `<pre class="mono-code text-xs sm:text-sm text-gray-900 whitespace-pre-wrap break-words font-bold">${escapeHtml(opt.code)}</pre>`;
+
+                        optBtn.addEventListener('click', function() {
+                            const allBtns = optsGroup.querySelectorAll('button');
+                            allBtns.forEach((b, bIdx) => {
+                                b.disabled = true;
+                                if (shuffledOpts[bIdx].isCorrect) {
+                                    b.className = 'w-full text-left p-3.5 rounded-xl border-2 border-green-600 bg-green-100';
+                                } else if (b === optBtn) {
+                                    b.className = 'w-full text-left p-3.5 rounded-xl border-2 border-red-500 bg-red-100';
+                                }
+                            });
+
+                            feedbackEl.classList.remove('hidden');
+                            const badgeEl = document.getElementById(`debug-status-${idx}`);
+
+                            if (opt.isCorrect) {
+                                debugSolvedList[idx] = true;
+                                badgeEl.innerText = '✅ Вірно';
+                                badgeEl.className = 'text-xs font-extrabold px-3 py-1 rounded-full bg-green-100 text-green-800 border border-green-500 shrink-0';
+                                feedbackEl.className = 'p-4 rounded-xl border-2 text-xs sm:text-sm font-bold leading-relaxed bg-green-100 text-green-900 border-green-500';
+                                feedbackEl.innerText = '✅ Правильно! ' + task.explanation;
+                            } else {
+                                badgeEl.innerText = '❌ Помилка';
+                                badgeEl.className = 'text-xs font-extrabold px-3 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-500 shrink-0';
+                                feedbackEl.className = 'p-4 rounded-xl border-2 text-xs sm:text-sm font-bold leading-relaxed bg-amber-100 text-amber-900 border-amber-500';
+                                feedbackEl.innerText = '❌ Не зовсім так. ' + task.explanation;
+                            }
+
+                            const doneCount = debugSolvedList.filter(Boolean).length;
+                            document.getElementById('debug-score-badge').innerText = `${doneCount} / ${debugTasks.length}`;
+                        });
+
+                        optsGroup.appendChild(optBtn);
+                    });
+
+                    card.appendChild(optsGroup);
+                    card.appendChild(feedbackEl);
+                    listContainer.appendChild(card);
+                });
+            }
+
+            document.getElementById('btn-debug-shuffle').addEventListener('click', renderDebuggerTasks);
+
+            /* =========================================================
+               4. ТЕСТ (8 ЗАПИТАНЬ, 4 ВАРІАНТИ, МАКСИМУМ 10 БАЛІВ)
+               ========================================================= */
+            const quizQuestionsBank = [
+                {
+                    q: 'Який атрибут тегу <img> є обов’язковим і задає текстовий опис зображення?',
+                    options: [
+                        { text: 'alt', isCorrect: true },
+                        { text: 'poster', isCorrect: false },
+                        { text: 'controls', isCorrect: false },
+                        { text: 'loop', isCorrect: false }
+                    ],
+                    explanation: 'Атрибут alt забезпечує текстовий опис зображення при відсутності файлу або для засобів доступності.'
+                },
+                {
+                    q: 'Який із перелічених тегів у HTML є одинарним і не потребує закривального тегу?',
+                    options: [
+                        { text: '<img>', isCorrect: true },
+                        { text: '<audio>', isCorrect: false },
+                        { text: '<video>', isCorrect: false },
+                        { text: '<figure>', isCorrect: false }
+                    ],
+                    explanation: 'Тег <img> — одинарний тег, тоді як <audio>, <video> та <figure> — парні.'
+                },
+                {
+                    q: 'Який атрибут тегу <audio> відображає панель керування програвачем на сторінці?',
+                    options: [
+                        { text: 'controls', isCorrect: true },
+                        { text: 'poster', isCorrect: false },
+                        { text: 'alt', isCorrect: false },
+                        { text: 'figcaption', isCorrect: false }
+                    ],
+                    explanation: 'Атрибут controls додає стандартні елементи керування звуком.'
+                },
+                {
+                    q: 'Який атрибут тегу <video> встановлює початкову картинку-заставку до запуску ролика?',
+                    options: [
+                        { text: 'poster', isCorrect: true },
+                        { text: 'alt', isCorrect: false },
+                        { text: 'type', isCorrect: false },
+                        { text: 'figcaption', isCorrect: false }
+                    ],
+                    explanation: 'Атрибут poster задає зображення, яке видно до початку відтворення відео.'
+                },
+                {
+                    q: 'Який формат графіки зберігає векторне зображення без втрати чіткості при масштабуванні?',
+                    options: [
+                        { text: 'SVG', isCorrect: true },
+                        { text: 'MP3', isCorrect: false },
+                        { text: 'OGG', isCorrect: false },
+                        { text: 'WEBM', isCorrect: false }
+                    ],
+                    explanation: 'SVG — векторний графічний формат, який чітко масштабується до будь-яких розмірів.'
+                },
+                {
+                    q: 'Яку дію виконує атрибут loop у тегах <audio> та <video>?',
+                    options: [
+                        { text: 'Повторює відтворення медіафайлу по колу після закінчення', isCorrect: true },
+                        { text: 'Вимикає звук на старті відтворення', isCorrect: false },
+                        { text: 'Додає текстовий підпис під об’єктом', isCorrect: false },
+                        { text: 'Змінює формат файлу на PNG', isCorrect: false }
+                    ],
+                    explanation: 'Атрибут loop вмикає циклічне повторення аудіо або відео.'
+                },
+                {
+                    q: 'Які теги використовують для групування зображення та підпису до нього?',
+                    options: [
+                        { text: '<figure> і <figcaption>', isCorrect: true },
+                        { text: '<video> і <poster>', isCorrect: false },
+                        { text: '<audio> і <muted>', isCorrect: false },
+                        { text: '<img> і <source>', isCorrect: false }
+                    ],
+                    explanation: 'Тег <figure> об’єднує графічний об’єкт, а <figcaption> задає підпис до нього.'
+                },
+                {
+                    q: 'Який тег застосовують для вбудовування зовнішнього відеоплеєра (наприклад, YouTube) на сторінку?',
+                    options: [
+                        { text: '<iframe>', isCorrect: true },
+                        { text: '<source>', isCorrect: false },
+                        { text: '<figcaption>', isCorrect: false },
+                        { text: '<muted>', isCorrect: false }
+                    ],
+                    explanation: 'Зовнішні плеєри вбудовуються через парний тег <iframe>.'
+                }
+            ];
+
+            let testSessionQuestions = [];
+            let currentTestIndex = 0;
+            let testCorrectCount = 0;
+            let currentAnswered = false;
+
+            function startQuizSession() {
+                testSessionQuestions = quizQuestionsBank.map(qEntry => ({
+                    q: qEntry.q,
+                    options: shuffleFisherYates(qEntry.options),
+                    explanation: qEntry.explanation
+                }));
+                currentTestIndex = 0;
+                testCorrectCount = 0;
+                currentAnswered = false;
+                renderTestStep();
+            }
+
+            function formatPointsWord(val) {
+                const num = Number(val);
+                if (num === 1) return 'бал';
+                if (Number.isInteger(num) && num >= 2 && num <= 4) return 'бали';
+                return 'балів';
+            }
+
+            function renderTestStep() {
+                const qContainer = document.getElementById('quiz-question-container');
+                const summaryBox = document.getElementById('quiz-summary-panel');
+                document.getElementById('quiz-score-badge').innerText = `${testCorrectCount} / ${testSessionQuestions.length}`;
+
+                if (currentTestIndex >= testSessionQuestions.length) {
+                    qContainer.innerHTML = '';
+                    summaryBox.classList.remove('hidden');
+
+                    const total = testSessionQuestions.length;
+                    const percent = Math.round((testCorrectCount / total) * 100);
+                    const score10 = Math.round((testCorrectCount / total) * 10 * 10) / 10;
+
+                    document.getElementById('res-correct-count').innerText = `${testCorrectCount} / ${total}`;
+                    document.getElementById('res-percent-val').innerText = `${percent}%`;
+                    document.getElementById('res-score-10').innerText = `${score10} з 10 ${formatPointsWord(score10)}`;
+
+                    let summaryMsg = '';
+                    if (score10 >= 9) {
+                        summaryMsg = 'Відмінний результат! Ти впевнено орієнтуєшся в тегах та атрибутах мультимедіа у HTML.';
+                    } else if (score10 >= 6) {
+                        summaryMsg = 'Добре виконано! Переглянь пояснення до запитань, щоб закріпити всі деталі.';
+                    } else {
+                        summaryMsg = 'Варто ще раз переглянути розділ теорії та конструктора й пройти тест повторно.';
+                    }
+                    document.getElementById('res-comment-text').innerText = summaryMsg;
+                    return;
+                }
+
+                summaryBox.classList.add('hidden');
+                currentAnswered = false;
+                const item = testSessionQuestions[currentTestIndex];
+                const optionLabels = ['А', 'Б', 'В', 'Г'];
+
+                const qCard = document.createElement('div');
+                qCard.className = 'bg-ukrLightBlue border-2 border-ukrBlue rounded-2xl p-5 sm:p-6 space-y-5';
+
+                const headerRow = document.createElement('div');
+                headerRow.className = 'flex justify-between items-center text-xs sm:text-sm font-extrabold text-ukrBlue';
+                headerRow.innerHTML = `
+                    <span>Запитання ${currentTestIndex + 1} з ${testSessionQuestions.length}</span>
+                    <span>${Math.round((currentTestIndex / testSessionQuestions.length) * 100)}%</span>
+                `;
+                qCard.appendChild(headerRow);
+
+                const qHeading = document.createElement('h3');
+                qHeading.className = 'text-lg sm:text-xl font-extrabold text-ukrDarkBlue leading-snug';
+                qHeading.innerText = item.q;
+                qCard.appendChild(qHeading);
+
+                const choicesList = document.createElement('div');
+                choicesList.className = 'space-y-3';
+
+                const explainBox = document.createElement('div');
+                explainBox.className = 'hidden p-4 rounded-xl border-2 text-sm sm:text-base font-bold leading-relaxed';
+
+                const nextBar = document.createElement('div');
+                nextBar.className = 'flex justify-end';
+                const nextBtn = document.createElement('button');
+                nextBtn.type = 'button';
+                nextBtn.className = 'hidden px-6 py-3 rounded-xl bg-ukrBlue text-white font-extrabold text-sm sm:text-base hover:bg-ukrDarkBlue transition-all shadow cursor-pointer';
+                nextBtn.innerText = currentTestIndex === testSessionQuestions.length - 1 ? 'Завершити тест 🏁' : 'Наступне запитання ➔';
+                nextBar.appendChild(nextBtn);
+
+                item.options.forEach((opt, optIdx) => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'w-full text-left p-4 rounded-xl border-2 border-blue-200 bg-white hover:bg-ukrSoftYellow font-bold text-gray-800 transition-all text-sm sm:text-base flex items-center gap-3 cursor-pointer';
+
+                    const letterBadge = document.createElement('span');
+                    letterBadge.className = 'bg-ukrBlue text-white w-7 h-7 rounded-lg flex items-center justify-center text-xs font-extrabold shrink-0';
+                    letterBadge.innerText = optionLabels[optIdx];
+
+                    const labelSpan = document.createElement('span');
+                    labelSpan.className = 'mono-code sm:font-sans';
+                    labelSpan.innerText = opt.text;
+
+                    btn.appendChild(letterBadge);
+                    btn.appendChild(labelSpan);
+
+                    btn.addEventListener('click', function() {
+                        if (currentAnswered) return;
+                        currentAnswered = true;
+
+                        const allChoiceBtns = choicesList.querySelectorAll('button');
+                        allChoiceBtns.forEach((b, i) => {
+                            b.disabled = true;
+                            if (item.options[i].isCorrect) {
+                                b.className = 'w-full text-left p-4 rounded-xl border-2 border-green-600 bg-green-100 text-green-900 font-bold text-sm sm:text-base flex items-center gap-3';
+                            } else if (i === optIdx) {
+                                b.className = 'w-full text-left p-4 rounded-xl border-2 border-red-500 bg-red-100 text-red-900 font-bold text-sm sm:text-base flex items-center gap-3';
+                            }
+                        });
+
+                        explainBox.classList.remove('hidden');
+                        if (opt.isCorrect) {
+                            testCorrectCount++;
+                            explainBox.className = 'p-4 rounded-xl border-2 text-sm sm:text-base font-bold leading-relaxed bg-green-100 text-green-900 border-green-500';
+                            explainBox.innerText = '✅ Правильно! ' + item.explanation;
+                        } else {
+                            explainBox.className = 'p-4 rounded-xl border-2 text-sm sm:text-base font-bold leading-relaxed bg-amber-100 text-amber-900 border-amber-500';
+                            explainBox.innerText = '❌ Неправильно. ' + item.explanation;
+                        }
+
+                        document.getElementById('quiz-score-badge').innerText = `${testCorrectCount} / ${testSessionQuestions.length}`;
+                        nextBtn.classList.remove('hidden');
+                    });
+
+                    choicesList.appendChild(btn);
+                });
+
+                nextBtn.addEventListener('click', function() {
+                    currentTestIndex++;
+                    renderTestStep();
+                });
+
+                qCard.appendChild(choicesList);
+                qCard.appendChild(explainBox);
+                qCard.appendChild(nextBar);
+
+                qContainer.innerHTML = '';
+                qContainer.appendChild(qCard);
+            }
+
+            document.getElementById('btn-quiz-restart').addEventListener('click', startQuizSession);
+
+            /* =========================================================
+               СТАРТ ДОДАТКА
+               ========================================================= */
+            switchBuilderMediaType('img');
+            renderDebuggerTasks();
+            startQuizSession();
+        });
+    </script>
+</body>
+</html>
